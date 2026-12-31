@@ -2,7 +2,20 @@
 
 Extensión de VS Code en JavaScript, sin dependencias. Un adversario busca fallos en HTML, CSS y JavaScript, y un árbitro los filtra. Un redactor explica cada fallo para que se entienda sin conocer el código. Un corrector propone parches mínimos y el adversario los revisa. Cada paso es una llamada separada a GitHub Copilot o a Claude Code, según el motor elegido. Tu código solo cambia si pulsas Aplicar.
 
-## Probarla
+## Instalarla
+1. Descarga el fichero `.vsix` de la [última release](https://github.com/MarianoPruebas/extension_adversario/releases/latest).
+2. En VS Code, abre la vista Extensiones, pulsa el menú `...` y elige "Instalar desde VSIX...".
+
+A partir de ahí se actualiza desde VS Code. Al abrirlo y cada seis horas mira si hay una release nueva. Si la hay, VS Code te avisa una vez, y la oferta se queda en el tablero y en el icono de la barra lateral. También puedes lanzar "Adversario: buscar actualizaciones". Nada se instala sin que pulses Actualizar. La búsqueda automática se apaga en el ajuste `adversario.buscarActualizaciones`.
+
+## Publicar una versión
+1. Sube `version` en `package.json`, por ejemplo a `0.0.6`, y llévalo a `main`.
+2. En GitHub, crea una release con la etiqueta `v0.0.6` y escribe las novedades.
+3. Una acción de GitHub pasa las pruebas, crea el `.vsix` y lo adjunta. Hasta que no está adjunto, la versión no se ofrece a nadie.
+
+Las versiones marcadas como "pre-release" no se ofrecen. No cambies `name` ni `publisher` en `package.json`: VS Code la trataría como otra extensión. El repositorio tiene que ser público, porque la búsqueda se hace sin credenciales.
+
+## Probarla en desarrollo
 1. Clona o descarga este repositorio y abre su carpeta en VS Code, con Copilot iniciado.
 2. Pulsa F5. Se abre otra ventana de VS Code con la extensión cargada.
 3. En esa ventana, abre la carpeta `ejemplo` y el fichero `app.js`.

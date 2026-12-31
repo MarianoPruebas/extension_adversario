@@ -59,6 +59,8 @@ pre { margin: 0 0 14px; padding: 9px 12px; overflow-x: auto; border-radius: 5px;
 [open] > summary .lugar::after { margin-bottom: -1px; transform: rotate(-135deg); }
 .nota { max-width: 68ch; margin-top: 14px; padding: 9px 12px; border: 1px solid var(--media); border-radius: 5px; overflow-wrap: anywhere; }
 .nota.lista { border-color: var(--vscode-testing-iconPassed, #3fb950); }
+.nota.version { margin: 0 0 18px; max-width: none; border-color: var(--baja); }
+.version .enlace { margin-right: 10px; }
 .avance + .nota, .resumen + .nota, .nota.lista { margin: 0 0 18px; max-width: none; }
 .parche { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--linea); }
 .parche h3 { font-size: 14px; font-weight: 600; margin-bottom: 2px; }

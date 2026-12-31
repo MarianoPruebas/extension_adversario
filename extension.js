@@ -5,6 +5,7 @@ const { revisar, explicar, corregir, aplicar, localizar } = require('./motor');
 const { preguntarAClaude } = require('./claude');
 const { crearTablero } = require('./tablero');
 const { diferencias } = require('./diferencias');
+const { crearActualizador } = require('./actualizaciones');
 
 const EXTENSIONES = ['.html', '.htm', '.css', '.js', '.mjs'];
 const MAX_CARACTERES = 60000;
@@ -93,11 +94,19 @@ function activate(context) {
 
   const nombreMotor = () => (ajustes().get('motor', 'copilot') === 'claude-code' ? modeloClaude().name : 'GitHub Copilot');
 
+  // El icono de la barra lateral lleva al tablero.
+  const lateral = vscode.window.createTreeView('adversario.lateral', { treeDataProvider: { getChildren: () => [], getTreeItem: (x) => x } });
+  const actualizador = crearActualizador({ context, salida, alCambiar: () => refrescarTablero() });
+
   const tablero = crearTablero({
     extensionUri: context.extensionUri,
     alPulsar: (m) => {
       if (m?.accion === 'revisar') return vscode.commands.executeCommand('adversario.revisar');
       if (m?.accion === 'motor') return vscode.commands.executeCommand('adversario.elegirMotor');
+      // Si falla, el motivo se ve en el propio tablero.
+      if (m?.accion === 'actualizar') return actualizador.instalar().catch(() => {});
+      if (m?.accion === 'novedades') return actualizador.verNovedades();
+      if (m?.accion === 'recargar') return actualizador.recargar();
       if (m?.accion === 'codigo') return conErrores(verCodigo)(m.id);
       if (m?.accion === 'parche') return conErrores(proponerParche)(m.id);
       if (m?.accion === 'cancelar') return pidiendo.get(m.id)?.cancel();
@@ -111,8 +120,11 @@ function activate(context) {
   });
 
   function refrescarTablero() {
+    const actualizacion = actualizador.estado();
+    lateral.badge = actualizacion && { value: 1, tooltip: `Hay una versión nueva: ${actualizacion.version}` };
     tablero.actualizar({
       ...revision,
+      actualizacion,
       motor: nombreMotor(),
       ocupado: pidiendo.size > 0,
       hallazgos: [...actuales.values()].map((h) => ({
@@ -387,17 +399,17 @@ function activate(context) {
     if (omitidos.length) respuesta.markdown(`\nSin revisar por tamaño: ${omitidos.join(', ')}.`);
   });
 
-  // El icono de la barra lateral lleva al tablero.
-  const lateral = vscode.window.createTreeView('adversario.lateral', { treeDataProvider: { getChildren: () => [], getTreeItem: (x) => x } });
   recordar(vscode.window.activeTextEditor);
   refrescarTablero();
+  actualizador.iniciar();
 
   context.subscriptions.push(
-    diagnosticos, salida, participante, visor, tablero, lateral,
+    diagnosticos, salida, participante, visor, tablero, lateral, actualizador,
     lateral.onDidChangeVisibility((e) => { if (e.visible) tablero.abrir(); }),
     vscode.window.onDidChangeActiveTextEditor(recordar),
     vscode.workspace.onDidChangeConfiguration((e) => { if (e.affectsConfiguration('adversario')) refrescarTablero(); }),
     vscode.commands.registerCommand('adversario.abrirTablero', () => tablero.abrir()),
+    vscode.commands.registerCommand('adversario.buscarActualizaciones', conErrores(actualizador.buscar)),
     vscode.commands.registerCommand('adversario.parche', conErrores(proponerParche)),
     vscode.commands.registerCommand('adversario.revisar', conErrores(async () => {
       if (revisando || pidiendo.size) throw new Error('espera a que termine la tarea en marcha.');
