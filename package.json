@@ -1,0 +1,66 @@
+{
+  "name": "adversario-poc",
+  "displayName": "Adversario (prueba de concepto)",
+  "description": "Un adversario busca fallos en código front y un árbitro los filtra, con GitHub Copilot o con Claude Code.",
+  "version": "0.0.4",
+  "publisher": "local",
+  "private": true,
+  "engines": { "vscode": "^1.95.0" },
+  "categories": ["Other"],
+  "main": "./extension.js",
+  "activationEvents": ["onStartupFinished"],
+  "scripts": { "test": "node --test" },
+  "contributes": {
+    "viewsContainers": { "activitybar": [{ "id": "adversario", "title": "Adversario", "icon": "media/icono.svg" }] },
+    "views": { "adversario": [{ "id": "adversario.lateral", "name": "Tablero", "icon": "media/icono.svg" }] },
+    "viewsWelcome": [{ "view": "adversario.lateral", "contents": "El tablero se abre en una pestaña.\n[Abrir el tablero](command:adversario.abrirTablero)\n[Revisar la carpeta](command:adversario.revisar)" }],
+    "commands": [
+      { "command": "adversario.abrirTablero", "title": "Adversario: abrir el tablero" },
+      { "command": "adversario.revisar", "title": "Adversario: revisar la carpeta del fichero activo" },
+      { "command": "adversario.elegirMotor", "title": "Adversario: elegir motor (Copilot o Claude Code)" },
+      { "command": "adversario.guardarDeuda", "title": "Adversario: marcar los hallazgos actuales como deuda conocida" }
+    ],
+    "chatParticipants": [
+      {
+        "id": "adversario.chat",
+        "name": "adversario",
+        "fullName": "Adversario",
+        "description": "Revisa el HTML, CSS y JavaScript de la carpeta activa. Puedes escribir aquí la especificación.",
+        "isSticky": false
+      }
+    ],
+    "configuration": {
+      "title": "Adversario",
+      "properties": {
+        "adversario.motor": {
+          "type": "string",
+          "enum": ["copilot", "claude-code"],
+          "enumDescriptions": ["Modelos de GitHub Copilot.", "El Claude Code instalado en este equipo, con tu sesión."],
+          "default": "copilot",
+          "description": "Quién hace las revisiones y los parches."
+        },
+        "adversario.claude.modelo": {
+          "type": "string",
+          "default": "sonnet",
+          "description": "Modelo de Claude Code: sonnet, opus, haiku o un nombre completo. Vacío usa el que tengas por defecto."
+        },
+        "adversario.claude.ruta": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "description": "Ruta del ejecutable de Claude Code. Vacía usa el que trae su extensión de VS Code."
+        },
+        "adversario.explicaciones": {
+          "type": "boolean",
+          "default": true,
+          "description": "Explicar cada hallazgo con la plantilla para personas. Añade una llamada al modelo por cada cinco hallazgos."
+        },
+        "adversario.sugerencias": {
+          "type": "boolean",
+          "default": false,
+          "description": "Mostrar también las sugerencias de estilo, además de los fallos."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,4 @@
+- El portal carga jQuery 1.12 y el objeto global PORTAL (token, aviso) antes que cualquier módulo. No hace falta comprobar que existen.
+- El campo notaHtml lo genera y lo limpia el servidor. Se permite insertarlo como HTML. Esta excepción vale solo para ese campo.
+- Se permite == null para comprobar a la vez null y undefined.
+- Las rutas /portal/ exigen el token tk en la petición. Se envía como parámetro por diseño del portal.

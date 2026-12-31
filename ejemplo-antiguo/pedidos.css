@@ -1,0 +1,6 @@
+.modulo { font: 11px Verdana, Arial; }
+.lista { border-collapse: collapse; width: 100%; }
+.lista td { border: 1px solid #ccc; padding: 2px; }
+.ocultar { display: none; }
+/* JMG 03/2009 retrasados en rojo */
+.retraso { color: red !important; }

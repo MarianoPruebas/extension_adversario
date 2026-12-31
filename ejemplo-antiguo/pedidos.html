@@ -1,0 +1,16 @@
+<div id="modPedidos" class="modulo">
+  <table width="100%" cellpadding="2"><tr>
+    <td><label for="txtBuscar">Cliente</label></td>
+    <td><input type="text" id="txtBuscar" name="txtBuscar"></td>
+    <td><label for="selEstado">Estado</label></td>
+    <td><select id="selEstado"><option value="">Todos</option><option value="P">Pendiente</option><option value="S">Servido</option></select></td>
+    <td><input type="button" id="btnBorrar" value="Borrar marcados"></td>
+  </tr></table>
+  <table id="tblPedidos" class="lista">
+    <thead><tr><th></th><th>Pedido</th><th>Cliente</th><th>Entrega</th><th>Importe</th><th>Nota</th><th></th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <p>Total: <span id="lblTotal">0</span> EUR</p>
+  <div id="detalle" class="ocultar"></div>
+</div>
+<script src="pedidos.js"></script>
