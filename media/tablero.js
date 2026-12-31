@@ -131,6 +131,20 @@ function aviso(titulo, texto, extra, clase = '') {
   return el('section', { class: `aviso ${clase}`, role: 'status' }, el('h2', {}, titulo), texto && el('p', {}, texto), extra);
 }
 
+function actualizacion() {
+  const { version, actual, fase, error } = estado.actualizacion ?? {};
+  if (!version) return null;
+  if (fase === 'instalando') return el('p', { class: 'nota version', role: 'status' }, `Instalando la versión ${version}…`);
+  if (fase === 'instalada') {
+    return el('p', { class: 'nota version', role: 'status' }, el('b', {}, `Versión ${version} instalada. `), 'Recarga la ventana para usarla; esta revisión se cerrará. ',
+      boton('Recargar ahora', () => pulsar('recargar'), { class: 'enlace', id: 'recargar', disabled: estado.ocupado || estado.fase === 'revisando' }));
+  }
+  return el('p', { class: 'nota version', role: 'status' }, el('b', {}, `Hay una versión nueva: ${version}. `), `Tienes la ${actual}. `,
+    error && `No se ha podido instalar: ${error} `,
+    boton(error ? 'Intentarlo otra vez' : 'Actualizar', () => pulsar('actualizar'), { class: 'enlace', id: 'actualizar' }), ' ',
+    boton('Ver novedades', () => pulsar('novedades'), { class: 'enlace', id: 'novedades' }));
+}
+
 function contenido() {
   const { fase, hallazgos = [], atendidos = 0, aplicado, descartados = 0, omitidos = [] } = estado;
   const revisar = (texto) => boton(texto, () => pulsar('revisar'), { class: 'principal', id: 'revisar' });
@@ -160,7 +174,7 @@ function pintar() {
     formulario = null;
   }
   if (vista.filtro && !hallazgos.some((h) => h.severidad === vista.filtro)) guardar({ filtro: null });
-  raiz.replaceChildren(cabecera(), ...contenido().filter(Boolean));
+  raiz.replaceChildren(...[cabecera(), actualizacion(), ...contenido()].filter(Boolean));
   if (foco) document.getElementById(foco)?.focus();
 }
 

@@ -2,9 +2,10 @@
   "name": "adversario-poc",
   "displayName": "Adversario (prueba de concepto)",
   "description": "Un adversario busca fallos en código front y un árbitro los filtra, con GitHub Copilot o con Claude Code.",
-  "version": "0.0.4",
+  "version": "0.0.5",
   "publisher": "local",
   "private": true,
+  "repository": { "type": "git", "url": "https://github.com/MarianoPruebas/extension_adversario.git" },
   "engines": { "vscode": "^1.95.0" },
   "categories": ["Other"],
   "main": "./extension.js",
@@ -13,12 +14,13 @@
   "contributes": {
     "viewsContainers": { "activitybar": [{ "id": "adversario", "title": "Adversario", "icon": "media/icono.svg" }] },
     "views": { "adversario": [{ "id": "adversario.lateral", "name": "Tablero", "icon": "media/icono.svg" }] },
-    "viewsWelcome": [{ "view": "adversario.lateral", "contents": "El tablero se abre en una pestaña.\n[Abrir el tablero](command:adversario.abrirTablero)\n[Revisar la carpeta](command:adversario.revisar)" }],
+    "viewsWelcome": [{ "view": "adversario.lateral", "contents": "El tablero se abre en una pestaña.\n[Abrir el tablero](command:adversario.abrirTablero)\n[Revisar la carpeta](command:adversario.revisar)\n[Buscar actualizaciones](command:adversario.buscarActualizaciones)" }],
     "commands": [
       { "command": "adversario.abrirTablero", "title": "Adversario: abrir el tablero" },
       { "command": "adversario.revisar", "title": "Adversario: revisar la carpeta del fichero activo" },
       { "command": "adversario.elegirMotor", "title": "Adversario: elegir motor (Copilot o Claude Code)" },
-      { "command": "adversario.guardarDeuda", "title": "Adversario: marcar los hallazgos actuales como deuda conocida" }
+      { "command": "adversario.guardarDeuda", "title": "Adversario: marcar los hallazgos actuales como deuda conocida" },
+      { "command": "adversario.buscarActualizaciones", "title": "Adversario: buscar actualizaciones" }
     ],
     "chatParticipants": [
       {
@@ -54,6 +56,12 @@
           "type": "boolean",
           "default": true,
           "description": "Explicar cada hallazgo con la plantilla para personas. Añade una llamada al modelo por cada cinco hallazgos."
+        },
+        "adversario.buscarActualizaciones": {
+          "type": "boolean",
+          "default": true,
+          "scope": "application",
+          "description": "Buscar versiones nuevas en GitHub al abrir VS Code y cada seis horas. No envía nada de tu código."
         },
         "adversario.sugerencias": {
           "type": "boolean",

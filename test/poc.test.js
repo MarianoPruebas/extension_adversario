@@ -48,7 +48,7 @@ test('la extensión revisa el ejemplo y registra un descarte', async () => {
     languages: {
       createDiagnosticCollection: () => ({ clear: () => pintados.clear(), set: (u, l) => pintados.set(u.fsPath, l) }),
       registerCodeActionsProvider: (_s, p) => { proveedor = p; } },
-    ViewColumn: { Active: -1, Beside: -2, One: 1, Two: 2 },
+    ExtensionMode: { Development: 2 }, ViewColumn: { Active: -1, Beside: -2, One: 1, Two: 2 },
     CancellationTokenSource: class { token = { isCancellationRequested: false }; cancel() { this.token.isCancellationRequested = true; } dispose() {} },
     window: {
       tabGroups: { all: [{ tabs: pestanas }], close: async (l) => { for (const t of l) pestanas.splice(pestanas.indexOf(t), 1); } },
@@ -68,7 +68,7 @@ test('la extensión revisa el ejemplo y registra un descarte', async () => {
     CodeActionKind: { QuickFix: 'q' }, ProgressLocation: { Notification: 15, Window: 10 } };
   const original = Module._load;
   Module._load = (n, ...a) => (n === 'vscode' ? vscode : original(n, ...a));
-  try { require('../extension').activate({ extensionPath: path.join(__dirname, '..'), extensionUri: { path: '/ext' }, subscriptions: [] }); } finally { Module._load = original; }
+  try { require('../extension').activate({ extensionPath: path.join(__dirname, '..'), extensionUri: { path: '/ext' }, subscriptions: [], extensionMode: 2, extension: { packageJSON: require('../package.json') }, globalState: { get: (_k, d) => d } }); } finally { Module._load = original; }
 
   await cmds['adversario.revisar']();
   assert.deepEqual(errores, []);

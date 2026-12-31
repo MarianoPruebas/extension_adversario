@@ -1,0 +1,30 @@
+# Al publicar una release, prueba el código, crea el instalable y lo adjunta.
+# La extensión ignora las releases sin instalable: si algo falla aquí, no se ofrece a nadie.
+name: Instalable de la release
+on:
+  release:
+    types: [published]
+permissions:
+  contents: write
+jobs:
+  instalable:
+    runs-on: ubuntu-latest
+    env:
+      ETIQUETA: ${{ github.event.release.tag_name }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: La etiqueta y package.json deben llevar la misma versión
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [ "${ETIQUETA#v}" != "$version" ]; then
+            echo "::error::La release es $ETIQUETA, pero package.json dice $version."
+            exit 1
+          fi
+      - run: npm test
+      - run: npx --yes @vscode/vsce@4.1.1 package --skip-license --out "adversario-${ETIQUETA#v}.vsix"
+      - run: gh release upload "$ETIQUETA" "adversario-${ETIQUETA#v}.vsix" --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
